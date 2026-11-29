@@ -376,7 +376,7 @@ const sp=document.createElement('button');sp.className='b sk';sp.innerHTML='<spa
 const RW='<div class="sb" style="flex-direction:row;justify-content:space-between;gap:8px">';
 function pR(){const L=$('pl');if(!P.pty){L.innerHTML='<button class="sb" data-a="mk">👑 Tạo nhóm (bạn là chủ nhóm)</button>';return}
  P.rq=P.rq.filter(b=>b.hp>0&&!b.al);const m=bots.filter(b=>b.al);
- L.innerHTML='<b>🤝 Đồng minh ('+m.length+'/4)</b>'+(m.map((b,i)=>RW+b.nm+'<button data-a="k" data-n="'+i+'">❌ Kick</button></div>').join('')||'<small>Chưa có ai</small>')+'<b>📨 Xin vào nhóm</b>'+(P.rq.map((b,i)=>RW+b.nm+'<span><button data-a="y" data-n="'+i+'">✅ Duyệt</button> <button data-a="n" data-n="'+i+'">✖</button></span></div>').join('')||'<small>Chưa có yêu cầu</small>')+'<button data-a="d">🚪 Giải tán nhóm</button>'}
+ L.innerHTML='<b>🤝 Đồng minh ('+m.length+'/4)</b>'+(m.map((b,i)=>RW+b.nm+'<button data-a="k" data-n="'+i+'">❌ Kick</button></div>').join('')||'<small>Chưa có ai</small>')+'<b>📨 Xin vào nhóm</b>'+(P.rq.map((b,i)=>RW+(b.rp?'🌐 ':'')+b.nm+'<span><button data-a="y" data-n="'+i+'">✅ Duyệt</button> <button data-a="n" data-n="'+i+'">✖</button></span></div>').join('')||'<small>Chưa có yêu cầu</small>')+'<button data-a="d">🚪 Giải tán nhóm</button>'}
 $('pl').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=+b.dataset.n,m=bots.filter(x=>x.al);
  if(a==='mk'){P.pty=1;P.rq=[]}else if(a==='y'){const r=P.rq[n];if(r&&m.length<4){r.al=1;if(r.rp)send({t:'al',v:1});P.rq.splice(n,1);say('🤝 '+r.nm+' thành đồng minh')}else say('Nhóm đầy 4/4')}
  else if(a==='n')P.rq.splice(n,1);else if(a==='k'){m[n].al=0;if(m[n].rp)send({t:'al',v:0});say('Đã kick '+m[n].nm)}else if(a==='d'){m.forEach(x=>{x.al=0;if(x.rp)send({t:'al',v:0})});P.pty=0}pR()};
@@ -423,7 +423,8 @@ applySet();
 let PC,DC,RP,RQF=0,ALY=0,ROLE='',myNm='Player'+(10+Math.random()*89|0);
 const ENC=d=>btoa(JSON.stringify(d)),DEC=s=>JSON.parse(atob(s.replace(/\s/g,'')));
 function send(o){if(DC&&DC.readyState==='open')DC.send(JSON.stringify(o))}
-function mkPC(){PC=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});PC.onconnectionstatechange=()=>{if(['failed','closed'].includes(PC.connectionState))netOff()}}
+function mkPC(){PC=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});PC.onconnectionstatechange=()=>{osx(PC.connectionState);if(['failed','closed'].includes(PC.connectionState))netOff()}}
+function osx(s){const e=$('os');if(e)e.textContent={connecting:'⏳ Đang kết nối...',connected:'✅ Đã nối!',failed:'❌ Không nối được: thử cùng Wi-Fi rồi tạo lại mã',disconnected:'⚠️ Mất kết nối',new:''}[s]||s}
 function ice(){return new Promise(r=>{if(PC.iceGatheringState==='complete')return r();PC.onicegatheringstatechange=()=>PC.iceGatheringState==='complete'&&r();setTimeout(r,4000)})}
 function dcI(){DC.onopen=()=>{say('🌐 Đã kết nối!');oR();if(ROLE==='g')send({t:'rq'})};DC.onmessage=e=>onNet(JSON.parse(e.data));DC.onclose=netOff}
 function netOff(){if(RP){bots=bots.filter(b=>b!==RP)}RP=null;DC=null;oR()}
@@ -441,8 +442,10 @@ function onNet(m){if(m.t==='s'){if(!run||!P)return;if(!RP||!bots.includes(RP)){R
 function hitRP(d){send({t:'h',d});if(RP)RP.hp=Math.max(1,RP.hp)}
 setInterval(()=>{if(run&&P)send({t:'s',x:P.x|0,y:P.y|0,a:+P.a.toFixed(2),wt:P.wt,w:P.w,ar:P.ar,hp:P.hp|0,nm:myNm})},100);
 const ol=document.createElement('div');ol.style.cssText='display:flex;flex-direction:column;gap:6px;width:92%;max-width:380px;align-items:center;text-align:center';pp.insertBefore(ol,$('px'));
-function oR(){ol.innerHTML=DC&&DC.readyState==='open'?'<b>🌐 Đang chơi cùng: '+(RP?RP.nm:'bạn kia')+'</b>':'<b>🌐 Chơi online 2 máy</b><small style="opacity:.8">Máy A: Tạo phòng → gửi mã cho máy B. Máy B: dán mã A, bấm Vào phòng → gửi mã trả lời cho A. Máy A: dán mã đó, bấm Kết nối. (Cả 2 phải đang trong game)</small><input id="on" value="'+myNm+'"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><button data-o="h">🏠 Tạo phòng</button><button data-o="g">🚪 Vào phòng</button><button data-o="c">🔗 Kết nối</button></div><textarea id="oc" readonly rows="3" placeholder="Mã của bạn"></textarea><button data-o="p">📋 Copy mã</button><textarea id="oi" rows="3" placeholder="Dán mã của máy kia vào đây"></textarea>'}
+function oR(){ol.innerHTML=DC&&DC.readyState==='open'?'<b>🌐 Đang chơi cùng: '+(RP?RP.nm:'bạn kia')+'</b>':'<b>🌐 Chơi online 2 máy</b><small style="opacity:.8">Máy A: Tạo phòng → gửi mã cho máy B. Máy B: dán mã A, bấm Vào phòng → gửi mã trả lời cho A. Máy A: dán mã đó, bấm Kết nối. (Cả 2 phải đang trong game)</small><input id="on" value="'+myNm+'"><div id="os" style="font-size:13px"></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><button data-o="h">🏠 Tạo phòng</button><button data-o="g">🚪 Vào phòng</button><button data-o="c">🔗 Kết nối</button></div><textarea id="oc" readonly rows="3" placeholder="Mã của bạn"></textarea><button data-o="p">📋 Copy mã</button><textarea id="oi" rows="3" placeholder="Dán mã của máy kia vào đây"></textarea>'}
 ol.onclick=e=>{const b=e.target.closest('[data-o]');if(b)oAct(b.dataset.o)};oR();
+const ob=document.createElement('div');ob.className='res';ob.style.cssText='font-size:12px;display:none';$('hud').appendChild(ob);
+setInterval(()=>{const on=DC&&DC.readyState==='open';ob.textContent=on?(RP?'🌐 '+RP.nm+(RP.al?' 🤝':''):'🌐 Đã nối · chờ bạn kia vào game'):'';ob.style.display=ob.textContent?'':'none';if(run&&P&&P.rq)sp.lastChild.textContent='Nhóm'+(P.rq.length?' 🔴'+P.rq.length:'')},700);
 
 requestAnimationFrame(loop);
 </script></body></html>
